@@ -2,7 +2,8 @@
 
 A native **macOS 26 Liquid Glass** live system monitor built with Swift 6.2, SwiftUI, and `Swift Charts`.
 
-![macOS 13+](https://img.shields.io/badge/macOS-13%2B-blue)
+![macOS 13–27+](https://img.shields.io/badge/macOS-13%E2%80%9327%2B-blue)
+![Universal](https://img.shields.io/badge/Arch-Universal%20(arm64%20%2B%20x86__64)-green)
 ![Swift 6.2](https://img.shields.io/badge/Swift-6.2-orange)
 ![SwiftUI](https://img.shields.io/badge/UI-Liquid%20Glass-purple)
 
@@ -19,7 +20,10 @@ A native **macOS 26 Liquid Glass** live system monitor built with Swift 6.2, Swi
 
 ## Requirements
 
-- **macOS 13.0+** (Ventura, Sonoma, Sequoia, Tahoe) — native Liquid Glass on macOS 26+, frosted glass fallback on macOS 13–15
+- **macOS 13.0 through macOS 27+** (Ventura, Sonoma, Sequoia, Tahoe, and newer — no maximum OS cap)
+  - Native **Liquid Glass** on macOS 26 / 27+
+  - Frosted `.ultraThinMaterial` glass fallback on macOS 13–15
+- **Universal Binary:** runs natively on both **Apple Silicon (`arm64`)** and **Intel (`x86_64`)** Macs
 - **Xcode 15+** / **Swift 6.2+** (for building from source; Xcode 26+ recommended to compile with Liquid Glass SDK)
 - *(Optional)* `brew install smartmontools` for exact NVMe/SATA temperature, SSD wear %, bad sector counts, and power-on hours in **Memory & Disk**.
 

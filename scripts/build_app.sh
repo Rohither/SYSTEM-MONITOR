@@ -8,8 +8,8 @@ ICON_PNG="${PROJECT_DIR}/build/AppIcon-1024.png"
 
 cd "${PROJECT_DIR}"
 
-echo "1/4 Building SYSTEM MONITOR (release)..."
-swift build -c release --disable-sandbox
+echo "1/4 Building SYSTEM MONITOR (Universal arm64 + x86_64 release)..."
+swift build -c release --disable-sandbox --arch arm64 --arch x86_64
 
 echo "2/4 Generating macOS Liquid Glass AppIcon..."
 rm -rf "${ICONSET_DIR}"
@@ -55,7 +55,7 @@ PY
 echo "3/4 Assembling SYSTEM MONITOR.app bundle..."
 rm -rf "${PROJECT_DIR}/dist/SysPulse.app" "${APP_DIR}"
 mkdir -p "${APP_DIR}/Contents/MacOS" "${APP_DIR}/Contents/Resources"
-cp "${PROJECT_DIR}/.build/release/SysPulse" "${APP_DIR}/Contents/MacOS/SysPulse"
+cp "${PROJECT_DIR}/.build/apple/Products/Release/SysPulse" "${APP_DIR}/Contents/MacOS/SysPulse"
 chmod +x "${APP_DIR}/Contents/MacOS/SysPulse"
 cp "${PROJECT_DIR}/Resources/Info.plist" "${APP_DIR}/Contents/Info.plist"
 cp "${PROJECT_DIR}/build/AppIcon.icns" "${APP_DIR}/Contents/Resources/AppIcon.icns"
