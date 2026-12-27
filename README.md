@@ -1,0 +1,56 @@
+# SYSTEM MONITOR
+
+A native **macOS 26 Liquid Glass** live system monitor built with Swift 6.2, SwiftUI, and `Swift Charts`.
+
+![macOS 26+](https://img.shields.io/badge/macOS-26%2B-blue)
+![Swift 6.2](https://img.shields.io/badge/Swift-6.2-orange)
+![SwiftUI](https://img.shields.io/badge/UI-Liquid%20Glass-purple)
+
+## Features
+
+- **Wi-Fi & Ethernet Speedometers** — Separate live download/upload speedometer gauges with animated needles, auto-scaling dials, tabular digit readouts, IP/MAC details, and `CoreWLAN` radio diagnostics (SSID, RSSI, noise, band, channel, Tx link rate, security).
+- **Accurate Internet Speed Test** — Multi-stream test powered by `speed.cloudflare.com` (median Ping, Jitter, parallel Download & Upload streams discarding TCP slow-start warmup, peak speeds, live curve, readiness badges, and test history). Available directly in **Overview** and **Network**.
+- **Background & App Internet Monitor** — Live per-process RX/TX tracking via `/usr/bin/nettop`, enriched with active TCP/UDP endpoints and remote hosts from `/usr/sbin/lsof`, real app icons, search/filter/sort, and a slide-over inspector with **Reveal in Finder**, **Copy PID**, and confirmed **Quit**.
+- **Processor Speed & Per-Core Activity** — Total CPU %, User/System/Idle breakdown, load averages, uptime, per-core utilization heat grid, and clock speed reporting.
+- **Total System Power & Monthly Energy Ledger** — Live wattage via `AppleSMC` / `AppleSmartBattery` (with transparent model fallback when hardware rails are unavailable), **Uptime Total** energy (`Wh` / `kWh`), persistent boot-session storage across restarts (`~/Library/Application Support/SYSTEM MONITOR/power_usage.json`), and a **customizable monthly cycle start day** (`Day 1` – `Day 28`).
+- **Memory & Per-Disk Diagnostics** — Activity Monitor-style RAM breakdown (App, Wired, Compressed, Cached, Free, Swap, Pressure) and top memory processes; horizontally scrollable per-disk selector showing live Read/Write speed, IOPS, latency, thermal status, SMART condition, and specific problem alerts.
+- **Menu Bar Live Ticker** — Configurable live readout right in the macOS menu bar with a compact popover dashboard.
+- **Liquid Glass Themes** — Native macOS 26 `.glassEffect` UI with **Aurora**, **Ocean**, **Solar**, and **Graphite** themes across Dark, Light, and System modes.
+
+## Requirements
+
+- **macOS 26.0+** (Tahoe or newer, for native Liquid Glass APIs)
+- **Xcode 26+** / **Swift 6.2+**
+- *(Optional)* `brew install smartmontools` for exact NVMe/SATA temperature, SSD wear %, bad sector counts, and power-on hours in **Memory & Disk**.
+
+## Build & Run
+
+### Build the `.app` Bundle
+```bash
+./scripts/build_app.sh
+open "dist/SYSTEM MONITOR.app"
+```
+
+### Install to Applications
+```bash
+cp -R "dist/SYSTEM MONITOR.app" /Applications/
+```
+
+### Open in Xcode
+```bash
+open Package.swift
+```
+
+## Permissions Note
+
+- Grant **Location** permission when prompted so macOS 26 allows reading the current Wi-Fi network name (SSID) via `CoreWLAN`.
+- All collectors run **without root privileges**.
+
+## License
+
+Released under the [MIT License](LICENSE).
+
+## Credits
+
+**Concept, design and created by : Remesh Chanakya**
+Email: [chanakyavisuals@gmail.com](mailto:chanakyavisuals@gmail.com)
