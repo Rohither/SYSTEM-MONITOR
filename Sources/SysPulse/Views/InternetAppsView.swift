@@ -22,7 +22,7 @@ private enum AppSortKey: String, CaseIterable, Identifiable {
 }
 
 struct InternetAppsView: View {
-    @Bindable var store: TelemetryStore
+    @ObservedObject var store: TelemetryStore
     @State private var searchText = ""
     @State private var filter: AppTrafficFilter = .all
     @State private var sortKey: AppSortKey = .speed
@@ -126,7 +126,7 @@ struct InternetAppsView: View {
                     }
                     .padding(.horizontal, 11)
                     .padding(.vertical, 7)
-                    .glassEffect(.regular, in: Capsule())
+                    .adaptiveGlass(in: Capsule())
 
                     Picker("Filter", selection: $filter) {
                         ForEach(AppTrafficFilter.allCases) { f in
@@ -151,7 +151,7 @@ struct InternetAppsView: View {
                         Label("Sort: \(sortKey.rawValue)", systemImage: "arrow.up.arrow.down")
                             .font(.system(size: 12, weight: .medium))
                     }
-                    .buttonStyle(.glass)
+                    .adaptiveGlassButtonStyle()
                 }
 
                 // Table Card
@@ -353,7 +353,7 @@ struct InternetAppsView: View {
                         Image(systemName: "xmark")
                             .font(.system(size: 11, weight: .bold))
                     }
-                    .buttonStyle(.glass)
+                    .adaptiveGlassButtonStyle()
                     .controlSize(.mini)
                 }
 
@@ -377,21 +377,21 @@ struct InternetAppsView: View {
                         Button("Reveal") {
                             NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
                         }
-                        .buttonStyle(.glass)
+                        .adaptiveGlassButtonStyle()
                         .controlSize(.small)
                     }
                     Button("Copy PID") {
                         NSPasteboard.general.clearContents()
                         NSPasteboard.general.setString("\(app.pid)", forType: .string)
                     }
-                    .buttonStyle(.glass)
+                    .adaptiveGlassButtonStyle()
                     .controlSize(.small)
                     Spacer()
                     if app.pid > 0 {
                         Button("Quit", role: .destructive) {
                             confirmTerminateApp = app
                         }
-                        .buttonStyle(.glass)
+                        .adaptiveGlassButtonStyle()
                         .controlSize(.small)
                     }
                 }

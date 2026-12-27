@@ -1,30 +1,29 @@
 import Foundation
 import SwiftUI
-import Observation
+import Combine
 
 @MainActor
-@Observable
-final class TelemetryStore {
+final class TelemetryStore: ObservableObject {
     // MARK: - Navigation & UI State
-    var selectedSection: NavigationSection = .overview
-    var speedUnit: SpeedUnit = .auto
-    var backdropTheme: BackdropTheme = .aurora
-    var appearanceMode: AppearanceMode = .dark
-    var refreshRate: RefreshRate = .normal {
+    @Published var selectedSection: NavigationSection = .overview
+    @Published var speedUnit: SpeedUnit = .auto
+    @Published var backdropTheme: BackdropTheme = .aurora
+    @Published var appearanceMode: AppearanceMode = .dark
+    @Published var refreshRate: RefreshRate = .normal {
         didSet { restartTimer() }
     }
-    var isPaused: Bool = false
+    @Published var isPaused: Bool = false
 
     // Menu bar toggles
-    var showSpeedInMenuBar: Bool = true
-    var showCPUInMenuBar: Bool = true
-    var showPowerInMenuBar: Bool = true
-    var showRAMInMenuBar: Bool = false
+    @Published var showSpeedInMenuBar: Bool = true
+    @Published var showCPUInMenuBar: Bool = true
+    @Published var showPowerInMenuBar: Bool = true
+    @Published var showRAMInMenuBar: Bool = false
 
     // MARK: - Live Snapshot & Rolling History
-    var snapshot: TelemetrySnapshot = TelemetrySnapshot()
+    @Published var snapshot: TelemetrySnapshot = TelemetrySnapshot()
     let speedTest = SpeedTestService()
-    var billingStartDay: Int = 1 {
+    @Published var billingStartDay: Int = 1 {
         didSet {
             let clamped = min(max(billingStartDay, 1), 28)
             if clamped != billingStartDay {
@@ -42,14 +41,14 @@ final class TelemetryStore {
     }
 
     let maxHistoryPoints = 60
-    var wifiHistory: [TimeSeriesSample] = []       // primary: down B/s, secondary: up B/s
-    var ethernetHistory: [TimeSeriesSample] = []   // primary: down B/s, secondary: up B/s
-    var combinedNetHistory: [TimeSeriesSample] = [] // primary: down B/s, secondary: up B/s
-    var cpuHistory: [TimeSeriesSample] = []        // primary: total %, secondary: system %
-    var powerHistory: [TimeSeriesSample] = []      // primary: total W, secondary: cpu W
-    var diskHistory: [TimeSeriesSample] = []       // primary: read B/s, secondary: write B/s
-    var diskHistoryByID: [String: [TimeSeriesSample]] = [:] // per-disk read/write history
-    var memoryHistory: [TimeSeriesSample] = []     // primary: used %, secondary: compressed %
+    @Published var wifiHistory: [TimeSeriesSample] = []       // primary: down B/s, secondary: up B/s
+    @Published var ethernetHistory: [TimeSeriesSample] = []   // primary: down B/s, secondary: up B/s
+    @Published var combinedNetHistory: [TimeSeriesSample] = [] // primary: down B/s, secondary: up B/s
+    @Published var cpuHistory: [TimeSeriesSample] = []        // primary: total %, secondary: system %
+    @Published var powerHistory: [TimeSeriesSample] = []      // primary: total W, secondary: cpu W
+    @Published var diskHistory: [TimeSeriesSample] = []       // primary: read B/s, secondary: write B/s
+    @Published var diskHistoryByID: [String: [TimeSeriesSample]] = [:] // per-disk read/write history
+    @Published var memoryHistory: [TimeSeriesSample] = []     // primary: used %, secondary: compressed %
 
     // MARK: - Collectors (off-main-thread work)
     private let smc = AppleSMCClient()
@@ -68,10 +67,17 @@ final class TelemetryStore {
 
     // App Icon cache (main actor)
     private var iconCache: [String: NSImage] = [:]
+    private var cancellables = Set<AnyCancellable>()
 
     init() {
         self.powerGPUCollector = PowerAndGPUCollector(smc: smc)
         self.billingStartDay = powerUsageTracker.billingStartDay
+        // Forward nested SpeedTestService updates so all SwiftUI views stay live on macOS 13+
+        speedTest.objectWillChange
+            .sink { [weak self] _ in
+                self?.objectWillChange.send()
+            }
+            .store(in: &cancellables)
         // Seed initial sample immediately so UI never opens blank
         performSample()
         restartTimer()

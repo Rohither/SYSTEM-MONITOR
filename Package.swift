@@ -4,7 +4,7 @@ import PackageDescription
 let package = Package(
     name: "SysPulse",
     platforms: [
-        .macOS(.v26)
+        .macOS(.v13)
     ],
     products: [
         .executable(name: "SysPulse", targets: ["SysPulse"])

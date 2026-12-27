@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct ProcessorPowerView: View {
-    @Bindable var store: TelemetryStore
+    @ObservedObject var store: TelemetryStore
 
     var body: some View {
         let cpu = store.snapshot.cpu
@@ -207,7 +207,7 @@ struct ProcessorPowerView: View {
                                     CardHeader(
                                         title: "Battery & Adapter",
                                         subtitle: p.battery.isCharging ? "Charging" : (p.battery.isPluggedIn ? "AC Power" : "Discharging"),
-                                        symbol: p.battery.isCharging ? "battery.100percent.bolt" : "battery.75percent",
+                                        symbol: p.battery.isCharging ? "battery.100.bolt" : "battery.75",
                                         accent: SysPalette.healthy,
                                         badge: String(format: "%.0f%%", p.battery.chargePercent)
                                     )

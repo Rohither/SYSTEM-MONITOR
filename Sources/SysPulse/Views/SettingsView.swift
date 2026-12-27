@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct SettingsView: View {
-    @Bindable var store: TelemetryStore
+    @ObservedObject var store: TelemetryStore
     @State private var showResetConfirm = false
 
     var body: some View {
@@ -93,7 +93,7 @@ struct SettingsView: View {
                             Button("Reset History", role: .destructive) {
                                 showResetConfirm = true
                             }
-                            .buttonStyle(.glass)
+                            .adaptiveGlassButtonStyle()
                             .controlSize(.small)
                         }
                     }

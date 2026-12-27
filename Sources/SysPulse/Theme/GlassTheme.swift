@@ -145,6 +145,68 @@ struct AmbientGlassBackdrop: View {
     }
 }
 
+// MARK: - macOS 13+ / 26+ Adaptive Liquid Glass Compatibility
+
+struct AdaptiveGlassContainer<Content: View>: View {
+    var spacing: CGFloat? = nil
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        if #available(macOS 26.0, *) {
+            GlassEffectContainer(spacing: spacing) {
+                content()
+            }
+        } else {
+            content()
+        }
+    }
+}
+
+extension View {
+    @ViewBuilder
+    func adaptiveGlass<S: Shape>(
+        tint: Color? = nil,
+        interactive: Bool = false,
+        in shape: S
+    ) -> some View {
+        if #available(macOS 26.0, *) {
+            let glass: Glass = {
+                var base = Glass.regular
+                if let tint { base = base.tint(tint) }
+                if interactive { base = base.interactive() }
+                return base
+            }()
+            self.glassEffect(glass, in: shape)
+        } else {
+            self
+                .background(shape.fill(.ultraThinMaterial))
+                .background {
+                    if let tint {
+                        shape.fill(tint)
+                    }
+                }
+        }
+    }
+
+    @ViewBuilder
+    func adaptiveGlassButtonStyle() -> some View {
+        if #available(macOS 26.0, *) {
+            self.buttonStyle(.glass)
+        } else {
+            self.buttonStyle(.bordered)
+        }
+    }
+
+    @ViewBuilder
+    func adaptiveGlassProminentButtonStyle() -> some View {
+        if #available(macOS 26.0, *) {
+            self.buttonStyle(.glassProminent)
+        } else {
+            self.buttonStyle(.borderedProminent)
+        }
+    }
+}
+
 // MARK: - Liquid Glass Card Surface
 
 struct GlassCard<Content: View>: View {
@@ -158,20 +220,11 @@ struct GlassCard<Content: View>: View {
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-        let glass: Glass = {
-            var base = Glass.regular
-            if let tint {
-                base = base.tint(tint.opacity(colorScheme == .dark ? 0.18 : 0.14))
-            }
-            if interactive {
-                base = base.interactive()
-            }
-            return base
-        }()
+        let resolvedTint = tint?.opacity(colorScheme == .dark ? 0.18 : 0.14)
 
         content()
             .padding(padding)
-            .glassEffect(glass, in: shape)
+            .adaptiveGlass(tint: resolvedTint, interactive: interactive, in: shape)
             .overlay(
                 shape
                     .strokeBorder(

@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct ContentView: View {
-    @Bindable var store: TelemetryStore
+    @ObservedObject var store: TelemetryStore
     @Namespace private var navNamespace
     @Environment(\.colorScheme) private var colorScheme
 
@@ -155,7 +155,7 @@ struct ContentView: View {
                             Image(systemName: store.isPaused ? "play.fill" : "pause.fill")
                                 .font(.system(size: 11, weight: .bold))
                         }
-                        .buttonStyle(.glass)
+                        .adaptiveGlassButtonStyle()
                         .controlSize(.small)
                     }
 

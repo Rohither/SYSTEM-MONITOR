@@ -2,7 +2,7 @@
 
 A native **macOS 26 Liquid Glass** live system monitor built with Swift 6.2, SwiftUI, and `Swift Charts`.
 
-![macOS 26+](https://img.shields.io/badge/macOS-26%2B-blue)
+![macOS 13+](https://img.shields.io/badge/macOS-13%2B-blue)
 ![Swift 6.2](https://img.shields.io/badge/Swift-6.2-orange)
 ![SwiftUI](https://img.shields.io/badge/UI-Liquid%20Glass-purple)
 
@@ -15,12 +15,12 @@ A native **macOS 26 Liquid Glass** live system monitor built with Swift 6.2, Swi
 - **Total System Power & Monthly Energy Ledger** — Live wattage via `AppleSMC` / `AppleSmartBattery` (with transparent model fallback when hardware rails are unavailable), **Uptime Total** energy (`Wh` / `kWh`), persistent boot-session storage across restarts (`~/Library/Application Support/SYSTEM MONITOR/power_usage.json`), and a **customizable monthly cycle start day** (`Day 1` – `Day 28`).
 - **Memory & Per-Disk Diagnostics** — Activity Monitor-style RAM breakdown (App, Wired, Compressed, Cached, Free, Swap, Pressure) and top memory processes; horizontally scrollable per-disk selector showing live Read/Write speed, IOPS, latency, thermal status, SMART condition, and specific problem alerts.
 - **Menu Bar Live Ticker** — Configurable live readout right in the macOS menu bar with a compact popover dashboard.
-- **Liquid Glass Themes** — Native macOS 26 `.glassEffect` UI with **Aurora**, **Ocean**, **Solar**, and **Graphite** themes across Dark, Light, and System modes.
+- **Liquid Glass Themes** — Native macOS 26 `.glassEffect` UI with sleek frosted `.ultraThinMaterial` glass fallback on macOS 13–15, featuring **Aurora**, **Ocean**, **Solar**, and **Graphite** themes across Dark, Light, and System modes.
 
 ## Requirements
 
-- **macOS 26.0+** (Tahoe or newer, for native Liquid Glass APIs)
-- **Xcode 26+** / **Swift 6.2+**
+- **macOS 13.0+** (Ventura, Sonoma, Sequoia, Tahoe) — native Liquid Glass on macOS 26+, frosted glass fallback on macOS 13–15
+- **Xcode 15+** / **Swift 6.2+** (for building from source; Xcode 26+ recommended to compile with Liquid Glass SDK)
 - *(Optional)* `brew install smartmontools` for exact NVMe/SATA temperature, SSD wear %, bad sector counts, and power-on hours in **Memory & Disk**.
 
 ## Build & Run
@@ -43,7 +43,7 @@ open Package.swift
 
 ## Permissions Note
 
-- Grant **Location** permission when prompted so macOS 26 allows reading the current Wi-Fi network name (SSID) via `CoreWLAN`.
+- Grant **Location** permission when prompted so macOS allows reading the current Wi-Fi network name (SSID) via `CoreWLAN`.
 - All collectors run **without root privileges**.
 
 ## License

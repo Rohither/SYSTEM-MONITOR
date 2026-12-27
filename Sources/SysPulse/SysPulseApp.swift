@@ -17,7 +17,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 @main
 struct SysPulseApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    @State private var store = TelemetryStore()
+    @StateObject private var store = TelemetryStore()
 
     var body: some Scene {
         Window("SYSTEM MONITOR", id: "dashboard") {

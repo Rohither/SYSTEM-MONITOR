@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct MemoryStorageView: View {
-    @Bindable var store: TelemetryStore
+    @ObservedObject var store: TelemetryStore
     @State private var selectedDiskID: String? = nil // nil = All Drives aggregate
     @Environment(\.colorScheme) private var colorScheme
 
@@ -298,7 +298,7 @@ struct MemoryStorageView: View {
                         .font(.system(size: 12, weight: .bold))
                         .frame(width: 24, height: 64)
                 }
-                .buttonStyle(.glass)
+                .adaptiveGlassButtonStyle()
                 .controlSize(.small)
                 .help("Previous disk")
 
@@ -366,7 +366,7 @@ struct MemoryStorageView: View {
                         .font(.system(size: 12, weight: .bold))
                         .frame(width: 24, height: 64)
                 }
-                .buttonStyle(.glass)
+                .adaptiveGlassButtonStyle()
                 .controlSize(.small)
                 .help("Next disk")
             }
@@ -481,7 +481,7 @@ struct MemoryStorageView: View {
                         Button("All Drives") {
                             withAnimation(.smooth(duration: 0.2)) { selectedDiskID = nil }
                         }
-                        .buttonStyle(.glass)
+                        .adaptiveGlassButtonStyle()
                         .controlSize(.small)
                     }
                 }

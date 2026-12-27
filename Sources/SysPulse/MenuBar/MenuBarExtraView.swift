@@ -2,7 +2,7 @@ import SwiftUI
 import AppKit
 
 struct MenuBarLabelView: View {
-    @Bindable var store: TelemetryStore
+    @ObservedObject var store: TelemetryStore
 
     var body: some View {
         let snap = store.snapshot
@@ -31,7 +31,7 @@ struct MenuBarLabelView: View {
 }
 
 struct MenuBarPopoverView: View {
-    @Bindable var store: TelemetryStore
+    @ObservedObject var store: TelemetryStore
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
@@ -115,14 +115,14 @@ struct MenuBarPopoverView: View {
                     Label("Open Dashboard", systemImage: "macwindow")
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.glassProminent)
+                .adaptiveGlassProminentButtonStyle()
 
                 Button {
                     store.togglePause()
                 } label: {
                     Image(systemName: store.isPaused ? "play.fill" : "pause.fill")
                 }
-                .buttonStyle(.glass)
+                .adaptiveGlassButtonStyle()
 
                 Button {
                     store.shutdown()
@@ -130,7 +130,7 @@ struct MenuBarPopoverView: View {
                 } label: {
                     Image(systemName: "power")
                 }
-                .buttonStyle(.glass)
+                .adaptiveGlassButtonStyle()
             }
         }
         .padding(14)

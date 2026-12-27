@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Combine
 
 enum SpeedTestPhase: String, Sendable {
     case idle = "Ready"
@@ -72,24 +72,23 @@ private final class SpeedStreamDelegate: NSObject, URLSessionDataDelegate, URLSe
 }
 
 @MainActor
-@Observable
-final class SpeedTestService {
-    var phase: SpeedTestPhase = .idle
-    var isRunning: Bool = false
-    var progress: Double = 0 // 0..1 across full test
+final class SpeedTestService: ObservableObject {
+    @Published var phase: SpeedTestPhase = .idle
+    @Published var isRunning: Bool = false
+    @Published var progress: Double = 0 // 0..1 across full test
 
-    var pingMs: Double = 0
-    var jitterMs: Double = 0
-    var liveDownloadMbps: Double = 0
-    var liveUploadMbps: Double = 0
-    var finalDownloadMbps: Double = 0
-    var finalUploadMbps: Double = 0
-    var peakDownloadMbps: Double = 0
-    var peakUploadMbps: Double = 0
-    var serverLabel: String = "Cloudflare Edge"
-    var errorMessage: String?
-    var history: [SpeedTestResult] = []
-    var liveHistorySamples: [TimeSeriesSample] = []
+    @Published var pingMs: Double = 0
+    @Published var jitterMs: Double = 0
+    @Published var liveDownloadMbps: Double = 0
+    @Published var liveUploadMbps: Double = 0
+    @Published var finalDownloadMbps: Double = 0
+    @Published var finalUploadMbps: Double = 0
+    @Published var peakDownloadMbps: Double = 0
+    @Published var peakUploadMbps: Double = 0
+    @Published var serverLabel: String = "Cloudflare Edge"
+    @Published var errorMessage: String?
+    @Published var history: [SpeedTestResult] = []
+    @Published var liveHistorySamples: [TimeSeriesSample] = []
 
     private var activeTask: Task<Void, Never>?
     private var activeSessions: [URLSession] = []

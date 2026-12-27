@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct NetworkView: View {
-    @Bindable var store: TelemetryStore
+    @ObservedObject var store: TelemetryStore
 
     var body: some View {
         let net = store.snapshot.network
@@ -232,14 +232,14 @@ struct NetworkView: View {
                         } label: {
                             Label("Stop Test", systemImage: "stop.fill")
                         }
-                        .buttonStyle(.glass)
+                        .adaptiveGlassButtonStyle()
                     } else {
                         Button {
                             st.start(interfaceLabel: net.primaryKind.rawValue)
                         } label: {
                             Label(st.phase == .complete ? "Run Again" : "Start Speed Test", systemImage: "play.fill")
                         }
-                        .buttonStyle(.glassProminent)
+                        .adaptiveGlassProminentButtonStyle()
                     }
                 }
 

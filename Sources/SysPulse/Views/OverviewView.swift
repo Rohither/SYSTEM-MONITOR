@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct OverviewView: View {
-    @Bindable var store: TelemetryStore
+    @ObservedObject var store: TelemetryStore
 
     var body: some View {
         let snap = store.snapshot
@@ -74,7 +74,7 @@ struct OverviewView: View {
             }
             Spacer()
 
-            GlassEffectContainer(spacing: 8) {
+            AdaptiveGlassContainer(spacing: 8) {
                 HStack(spacing: 8) {
                     compactHeroBadge(
                         icon: "arrow.down.circle.fill",
@@ -157,7 +157,7 @@ struct OverviewView: View {
                                 Label("Stop", systemImage: "stop.fill")
                                     .font(.system(size: 12, weight: .semibold))
                             }
-                            .buttonStyle(.glass)
+                            .adaptiveGlassButtonStyle()
                         } else {
                             Button {
                                 st.start(interfaceLabel: snap.network.primaryKind.rawValue)
@@ -165,13 +165,13 @@ struct OverviewView: View {
                                 Label(st.phase == .complete ? "Test Again" : "Start Speed Test", systemImage: "play.fill")
                                     .font(.system(size: 12, weight: .semibold))
                             }
-                            .buttonStyle(.glassProminent)
+                            .adaptiveGlassProminentButtonStyle()
                         }
 
                         Button("Details") {
                             store.selectedSection = .network
                         }
-                        .buttonStyle(.glass)
+                        .adaptiveGlassButtonStyle()
                     }
                 }
 
@@ -213,7 +213,7 @@ struct OverviewView: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 7)
-        .glassEffect(.regular.tint(color.opacity(0.10)), in: Capsule())
+        .adaptiveGlass(tint: color.opacity(0.10), in: Capsule())
     }
 
     // MARK: - Wi-Fi Card
@@ -631,7 +631,7 @@ struct OverviewView: View {
                     Button("Inspect All") {
                         store.selectedSection = .internetApps
                     }
-                    .buttonStyle(.glass)
+                    .adaptiveGlassButtonStyle()
                     .controlSize(.small)
                 }
 
