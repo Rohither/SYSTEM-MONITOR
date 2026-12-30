@@ -9,6 +9,7 @@ enum NavigationSection: String, CaseIterable, Identifiable, Sendable {
     case internetApps = "Internet Apps"
     case processorPower = "CPU & Power"
     case memoryStorage = "Memory & Disk"
+    case devices = "Devices"
     case settings = "Settings"
 
     var id: String { rawValue }
@@ -20,6 +21,7 @@ enum NavigationSection: String, CaseIterable, Identifiable, Sendable {
         case .internetApps: return "antenna.radiowaves.left.and.right"
         case .processorPower: return "cpu.fill"
         case .memoryStorage: return "internaldrive.fill"
+        case .devices: return "rectangle.connected.to.line.below"
         case .settings: return "slider.horizontal.3"
         }
     }
@@ -31,6 +33,7 @@ enum NavigationSection: String, CaseIterable, Identifiable, Sendable {
         case .internetApps: return "Apps Net"
         case .processorPower: return "CPU & Power"
         case .memoryStorage: return "RAM & Disk"
+        case .devices: return "Devices"
         case .settings: return "Settings"
         }
     }
@@ -423,6 +426,102 @@ struct ProcessEntry: Identifiable, Sendable {
     let bundleIdentifier: String?
 }
 
+// MARK: - Connected Devices Telemetry
+
+enum DeviceCategory: String, CaseIterable, Identifiable, Sendable {
+    case bluetooth = "Bluetooth"
+    case usb = "USB"
+    case thunderbolt = "Thunderbolt"
+    case display = "Displays"
+    case audio = "Audio"
+    case storage = "External Drives"
+
+    var id: String { rawValue }
+
+    var symbol: String {
+        switch self {
+        case .bluetooth: return "wave.3.right"
+        case .usb: return "cable.connector"
+        case .thunderbolt: return "bolt.horizontal.fill"
+        case .display: return "display"
+        case .audio: return "speaker.wave.2.fill"
+        case .storage: return "externaldrive.fill"
+        }
+    }
+}
+
+struct DeviceMetricPair: Identifiable, Sendable, Hashable {
+    var id: String { label }
+    let label: String
+    let value: String
+}
+
+struct ConnectedDevice: Identifiable, Sendable {
+    let id: String
+    let name: String
+    let category: DeviceCategory
+    var subtitle: String
+    var symbol: String
+    var isConnected: Bool = true
+    var isInternalOrHub: Bool = false
+
+    // Common telemetry fields (populated when genuinely available from hardware/OS)
+    var vendor: String?
+    var connectionLabel: String?   // e.g. "USB 3.1 (10 Gbps)", "Thunderbolt 4 (40 Gbps)", "Bluetooth", "HDMI"
+    var linkSpeedText: String?     // e.g. "10 Gbps", "40 Gb/s", "480 Mbps"
+    var batteryPercent: Int?       // 0..100
+    var batteryLeftPercent: Int?   // AirPods / earbuds left
+    var batteryRightPercent: Int?  // AirPods / earbuds right
+    var batteryCasePercent: Int?   // AirPods charging case
+    var rssiDbm: Int?              // Bluetooth RSSI signal
+    var powerDrawText: String?     // e.g. "500 mA (2.5 W)"
+    var temperatureCelsius: Double?
+    var serialNumber: String?
+    var macAddress: String?
+    var firmwareVersion: String?
+    var vendorProductID: String?   // e.g. "05ac:024f"
+    var linkedDiskID: String?      // maps external drive to DiskSnapshot.disks
+
+    // Display-specific
+    var resolutionText: String?
+    var refreshRateHz: Double?
+
+    // Audio-specific
+    var sampleRateHz: Double?
+    var inputChannels: Int?
+    var outputChannels: Int?
+    var volumePercent: Int?
+    var isMuted: Bool?
+
+    var extraDetails: [DeviceMetricPair] = []
+}
+
+struct DevicesSnapshot: Sendable {
+    var devices: [ConnectedDevice] = []
+    var lastDeepScan: Date?
+    var isScanning: Bool = false
+
+    var visibleDevices: [ConnectedDevice] {
+        devices.filter { !$0.isInternalOrHub }
+    }
+
+    var bluetoothCount: Int { visibleDevices.filter { $0.category == .bluetooth }.count }
+    var usbCount: Int { visibleDevices.filter { $0.category == .usb }.count }
+    var thunderboltCount: Int { visibleDevices.filter { $0.category == .thunderbolt }.count }
+    var displayCount: Int { visibleDevices.filter { $0.category == .display }.count }
+    var audioCount: Int { visibleDevices.filter { $0.category == .audio }.count }
+    var storageCount: Int { visibleDevices.filter { $0.category == .storage }.count }
+    var lowBatteryDevices: [ConnectedDevice] {
+        visibleDevices.filter {
+            let main = $0.batteryPercent ?? 100
+            let left = $0.batteryLeftPercent ?? 100
+            let right = $0.batteryRightPercent ?? 100
+            let c = $0.batteryCasePercent ?? 100
+            return min(main, left, right, c) <= 20
+        }
+    }
+}
+
 // MARK: - Sensor Diagnostics
 
 struct SensorStatus: Identifiable, Sendable {
@@ -446,5 +545,6 @@ struct TelemetrySnapshot: Sendable {
     var networkAppsSource: String = "nettop"
     var networkAppsMessage: String?
     var topMemoryProcesses: [ProcessEntry] = []
+    var devices: DevicesSnapshot = DevicesSnapshot()
     var sensorStatuses: [SensorStatus] = []
 }

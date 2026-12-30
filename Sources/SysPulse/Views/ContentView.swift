@@ -29,6 +29,8 @@ struct ContentView: View {
                         ProcessorPowerView(store: store)
                     case .memoryStorage:
                         MemoryStorageView(store: store)
+                    case .devices:
+                        DevicesView(store: store)
                     case .settings:
                         SettingsView(store: store)
                     }

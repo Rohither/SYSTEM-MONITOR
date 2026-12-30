@@ -57,6 +57,7 @@ final class TelemetryStore: ObservableObject {
     private let diskCollector = DiskCollector()
     private let networkCollector = NetworkCollector()
     private let networkAppsCollector = NetworkAppsCollector()
+    private let devicesCollector = DevicesCollector()
     private let powerUsageTracker = PowerUsageTracker()
     private let powerGPUCollector: PowerAndGPUCollector
 
@@ -104,6 +105,11 @@ final class TelemetryStore: ObservableObject {
         isPaused.toggle()
     }
 
+    func refreshDevices() {
+        devicesCollector.requestDeepRefresh()
+        performSample()
+    }
+
     func restartTimer() {
         timer?.invalidate()
         timer = Timer.scheduledTimer(withTimeInterval: refreshRate.rawValue, repeats: true) { [weak self] _ in
@@ -146,6 +152,7 @@ final class TelemetryStore: ObservableObject {
         let diskCol = diskCollector
         let netCol = networkCollector
         let netAppsCol = networkAppsCollector
+        let devicesCol = devicesCollector
         let pwrGPUCol = powerGPUCollector
         let pwrTracker = powerUsageTracker
         let smcRef = smc
@@ -167,6 +174,7 @@ final class TelemetryStore: ObservableObject {
                 diskSnap.volumes = prevVolumes
             }
             let (apps, appsSource, appsMsg) = netAppsCol.snapshot()
+            let devicesSnap = devicesCol.sample(disks: diskSnap.disks)
 
             let statuses: [SensorStatus] = [
                 SensorStatus(id: "net", name: "Interface Counters (getifaddrs)", detail: "Wi-Fi & Ethernet live RX/TX", isHealthy: netSnap.wifi != nil || netSnap.ethernet != nil),
@@ -176,6 +184,7 @@ final class TelemetryStore: ObservableObject {
                 SensorStatus(id: "gpu", name: "IOAccelerator GPU Metrics", detail: gpuSnap.isAvailable ? gpuSnap.name : "PCI GPU detected (no util counter)", isHealthy: gpuSnap.isAvailable),
                 SensorStatus(id: "mem", name: "Mach VM Statistics", detail: ByteFormatter.bytes(memSnap.totalBytes) + " total RAM", isHealthy: memSnap.totalBytes > 0),
                 SensorStatus(id: "disk", name: "IOBlockStorageDriver", detail: "\(diskSnap.activeDeviceCount) storage drivers", isHealthy: diskSnap.activeDeviceCount > 0),
+                SensorStatus(id: "dev", name: "Connected Devices (IOKit / CoreAudio)", detail: "\(devicesSnap.visibleDevices.count) devices detected", isHealthy: true),
                 SensorStatus(id: "apps", name: "Per-App Traffic (\(appsSource))", detail: appsMsg ?? "\(apps.count) processes tracked", isHealthy: appsSource == "nettop" || !apps.isEmpty)
             ]
 
@@ -191,6 +200,7 @@ final class TelemetryStore: ObservableObject {
                 networkAppsSource: appsSource,
                 networkAppsMessage: appsMsg,
                 topMemoryProcesses: includeSlow ? procs : prevProcs,
+                devices: devicesSnap,
                 sensorStatuses: statuses
             )
 

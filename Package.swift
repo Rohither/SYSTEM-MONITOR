@@ -17,6 +17,8 @@ let package = Package(
                 .linkedFramework("IOKit"),
                 .linkedFramework("SystemConfiguration"),
                 .linkedFramework("CoreWLAN"),
+                .linkedFramework("CoreAudio"),
+                .linkedFramework("CoreGraphics"),
                 .linkedFramework("AppKit"),
                 .linkedFramework("Charts"),
                 .linkedFramework("SwiftUI")
